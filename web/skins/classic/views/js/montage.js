@@ -345,6 +345,7 @@ function setRatioForMonitor(objStream, id=null) {
     ratio = (value == 'auto') ? averageMonitorsRatio : partsRatio[0]/partsRatio[1];
   }
 
+  fitFeedToFullscreen(objStream, id, (currentMonitor.width / currentMonitor.height > 1) ? ratio : 1 / ratio);
   const height = ((currentMonitor.width / currentMonitor.height > 1) ? (objStream.clientWidth / ratio) /* landscape */ : (objStream.clientWidth * ratio)).toFixed(0);
   const numericHeight = Number(height);
   if (!Number.isFinite(numericHeight) || numericHeight <= 0) {
@@ -353,6 +354,32 @@ function setRatioForMonitor(objStream, id=null) {
     //console.log('good height', height, objStream);
     objStream.style['height'] = (objStream.naturalHeight === undefined || objStream.naturalHeight > 20) ? height + 'px' : 'auto';
     objStream.parentNode.style['height'] = height + 'px';
+  }
+}
+
+// The stream's height follows its width. When one monitor is fullscreen on a screen wider
+// than the picture, the full width would make it taller than the screen: narrow the feed
+// so the picture fits both ways. Outside fullscreen the feed takes the tile's width again.
+function fitFeedToFullscreen(objStream, id, widthToHeight) {
+  const monitorDiv = document.getElementById('monitor'+id);
+  const feed = objStream.closest('.imageFeed');
+  if (!monitorDiv || !feed) return;
+  if (document.fullscreenElement !== monitorDiv || !(widthToHeight > 0)) {
+    feed.style.width = '';
+    feed.style.margin = '';
+    return;
+  }
+  let otherHeight = 0; // the status line, unless it is laid over the picture
+  for (const child of monitorDiv.children) {
+    if (child !== feed && getComputedStyle(child).position !== 'absolute') otherHeight += child.offsetHeight;
+  }
+  const borderX = feed.offsetWidth - feed.clientWidth;
+  const borderY = feed.offsetHeight - feed.clientHeight;
+  const availHeight = monitorDiv.clientHeight - otherHeight - borderY;
+  const width = Math.floor(Math.min(monitorDiv.clientWidth - borderX, availHeight * widthToHeight));
+  if (width > 0) {
+    feed.style.width = (width + borderX) + 'px';
+    feed.style.margin = '0 auto';
   }
 }
 
@@ -610,6 +637,9 @@ function buildRatioSelect(objSelect) {
 
 function fullscreenchanged(event) {
   const objBtn = $j('.btn-fullscreen');
+  // Size the monitor to the screen it entered or the tile it went back to
+  const changedId = stringToNumber(event.target.id);
+  if (changedId) setTriggerChangedMonitors(changedId);
   if (document.fullscreenElement) {
     //console.log(`Element: ${document.fullscreenElement.id} entered fullscreen mode.`);
     if (objBtn) {
