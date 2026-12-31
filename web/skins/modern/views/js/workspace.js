@@ -1116,7 +1116,7 @@ function setupGlobalHeaderControls() {
           if (monMatch && monMatch[1]) {
             try {
               newMonitorData = JSON.parse(monMatch[1]);
-            } catch {
+            } catch (e) {
               console.warn('Failed to parse updated monitorData:', e);
               return;
             }

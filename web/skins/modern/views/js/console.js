@@ -634,7 +634,7 @@ async function loadDashboardData() {
     }
 
     zmSetApiStatus(true);
-  } catch {
+  } catch (err) {
     zmSetApiStatus(false, err.message);
   }
 }
