@@ -1,6 +1,6 @@
 <?php
 // With geolocation off the map view is not available, so getHomeView() must not
-// send users there.
+// send users there. The same goes for snapshots that are off.
 //
 // Run as: php tests/php/test_home_view_disabled_map.php [root]
 
@@ -10,6 +10,7 @@ namespace ZM {
 
 namespace {
   define('ZM_OPT_USE_GEOLOCATION', 0);
+  define('ZM_FEATURES_SNAPSHOTS', 0);
   define('ZM_WEB_HOMEVIEW', 'map');
   $root = isset($argv[1]) ? $argv[1] : __DIR__.'/../..';
   $src = file_get_contents($root.'/web/includes/functions.php');
@@ -34,6 +35,10 @@ namespace {
   }
 
   $skin = 'classic';
+  foreach (array('snapshots', 'snapshot&id=3') as $view) {
+    $user = new HomeUser($view);
+    check("$view with snapshots off falls back to the console", getHomeView(), 'console');
+  }
   $user = null;
   check('the system home view map falls back to the console', getHomeView(), 'console');
   $user = new HomeUser('map');

@@ -2655,9 +2655,11 @@ function check_datetime($x) {
 }
 
 // A view switched off by an option cannot be the home view, or every login would
-// land on its error page.
+// land on its error page, or for snapshots be sent back here without end.
 function homeViewDisabled($view) {
-  return ($view == 'map') and !(defined('ZM_OPT_USE_GEOLOCATION') and ZM_OPT_USE_GEOLOCATION);
+  if ($view == 'map') return !(defined('ZM_OPT_USE_GEOLOCATION') and ZM_OPT_USE_GEOLOCATION);
+  if ($view == 'snapshots' or $view == 'snapshot') return !(defined('ZM_FEATURES_SNAPSHOTS') and ZM_FEATURES_SNAPSHOTS);
+  return false;
 }
 
 function getHomeView() {
