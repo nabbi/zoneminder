@@ -1,5 +1,6 @@
 <?php
-if (!canView('Monitors')) {
+# Access can come from one monitor's or a group's permission. The page lists only monitors the user may see.
+if (!canView('Monitors') and !count($user->viewableMonitorIds())) {
   $view = 'error';
   return;
 }

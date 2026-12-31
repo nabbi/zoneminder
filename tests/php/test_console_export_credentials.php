@@ -41,7 +41,7 @@ namespace {
   define('ZM_VERSION', '1.37.0');
 
   function canView($area) { return true; }
-  function visibleMonitor($id) { return true; }
+  function visibleMonitor($id) { return $id != 3; }
   function editableMonitor($id) { return $id == 1; }
   function ajaxError($msg) {}
   function dbFetchAll($sql) {
@@ -62,6 +62,7 @@ namespace {
     return array(
       array('Id' => 1, 'Name' => 'Cam1') + $row,
       array('Id' => 2, 'Name' => 'Cam2', 'Host' => 'u:p@cam2') + $row,
+      array('Id' => 3, 'Name' => 'Denied') + $row,
     );
   }
 
@@ -122,6 +123,7 @@ namespace {
   $json = ob_get_clean();
   $export = json_decode($json, true);
 
+  check('a monitor the user may not view is left out', array_column($export['monitors'], 'Name'), array('Cam1', 'Cam2'));
   $m1 = $export['monitors'][0];
   $m2 = $export['monitors'][1];
 

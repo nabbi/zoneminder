@@ -762,7 +762,8 @@ function exportMonitorsJSON() {
   require_once('includes/Group.php');
   require_once('includes/Group_Monitor.php');
 
-  if (!canView('Monitors')) {
+  global $user;
+  if (!canView('Monitors') and !count($user->viewableMonitorIds())) {
     ajaxError('Insufficient permissions');
     return;
   }
