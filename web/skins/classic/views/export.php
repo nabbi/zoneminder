@@ -51,7 +51,7 @@ if ( isset($_SESSION['export']) ) {
 if (isset($_REQUEST['exportFormat'])) {
   if (!in_array($_REQUEST['exportFormat'], array('zip', 'tar'))) {
     ZM\Error('Invalid exportFormat');
-    return;
+    unset($_REQUEST['exportFormat']); # the page then selects its default
   }
 }
 
