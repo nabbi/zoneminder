@@ -189,7 +189,7 @@ function probePana($ip) {
 function probeActi($ip) {
   $url = 'http://'.$ip.'/cgi-bin/system?USER=Admin&PWD=123456&SYSTEM_INFO';
   $camera = array(
-    'model'   => 'Unknown Panasonic Camera',
+    'model'   => 'Unknown ACTi Camera',
     'monitor' => array(
       // Was Remote/rtsp, which no longer captures now that ZoneMinder's own
       // rtsp client is gone. Same stream, through ffmpeg.
